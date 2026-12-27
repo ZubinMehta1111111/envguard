@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
         python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
@@ -31,3 +31,32 @@ jobs:
         run: envguard --version
       - name: Module invocation
         run: python -m envguard --version
+
+  # One macOS runner tests every supported Python version. GitHub currently
+  # cancels surplus macos-latest jobs after ~15 minutes if they never acquire
+  # a runner, so a five-way macOS matrix is unreliable.
+  test-macos:
+    name: macos-latest / py3.9-3.13
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test Python 3.9
+        uses: ./.github/actions/test-python
+        with:
+          python-version: "3.9"
+      - name: Test Python 3.10
+        uses: ./.github/actions/test-python
+        with:
+          python-version: "3.10"
+      - name: Test Python 3.11
+        uses: ./.github/actions/test-python
+        with:
+          python-version: "3.11"
+      - name: Test Python 3.12
+        uses: ./.github/actions/test-python
+        with:
+          python-version: "3.12"
+      - name: Test Python 3.13
+        uses: ./.github/actions/test-python
+        with:
+          python-version: "3.13"
